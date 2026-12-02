@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'StudyPlanner-MESH-preview.zip'
+      - 'StudyPlanner-MESH-preview*.zip'
+      - '.github/workflows/build-from-zip.yml'
 
 permissions:
   contents: read
@@ -34,10 +35,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract uploaded project ZIP
+        shell: bash
         run: |
-          test -f StudyPlanner-MESH-preview.zip
+          shopt -s nullglob
+          archives=(StudyPlanner-MESH-preview*.zip)
+          if [ "${#archives[@]}" -eq 0 ]; then
+            echo "No StudyPlanner-MESH-preview*.zip archive found in repository root."
+            exit 1
+          fi
+          if [ "${#archives[@]}" -gt 1 ]; then
+            echo "More than one matching ZIP found; keep only the newest project archive."
+            printf '%s\n' "${archives[@]}"
+            exit 1
+          fi
+          echo "Using archive: ${archives[0]}"
           mkdir -p unpacked
-          unzip -q StudyPlanner-MESH-preview.zip -d unpacked
+          unzip -q "${archives[0]}" -d unpacked
           test -f unpacked/StudyPlanner/settings.gradle.kts
           test -f unpacked/StudyPlanner/app/build.gradle.kts
 
@@ -51,4 +64,3 @@ jobs:
           name: StudyPlanner-release-apk
           path: unpacked/StudyPlanner/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          
