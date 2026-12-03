@@ -76,7 +76,11 @@ jobs:
       - name: Build installable debug APK
         working-directory: unpacked/StudyPlanner
         run: gradle --no-daemon :app:assembleDebug
-
+        
+      - name: Get Android SHA-1 fingerprint
+        working-directory: unpacked/StudyPlanner
+        run: gradle --no-daemon :app:signingReport
+        
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
