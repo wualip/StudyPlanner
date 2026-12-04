@@ -1,4 +1,4 @@
-name: Build StudyPlanner from ZIP
+name: Build StudyPlanner Android + iOS
 
 on:
   workflow_dispatch:
@@ -11,31 +11,24 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Prepare persistent Android signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -45,58 +38,31 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
-            echo "One or more Android signing secrets are missing."
-            exit 1
+            echo "Android signing secrets are missing."; exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/studyplanner-signing.p12"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           echo "STUDYPLANNER_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-
-      - name: Extract newest uploaded StudyPlanner ZIP
+      - name: Extract newest valid Android source ZIP
         shell: bash
         run: |
+          set -euo pipefail
           shopt -s nullglob
           archives=(StudyPlanner*.zip)
-          if [ "${#archives[@]}" -eq 0 ]; then
-            echo "No StudyPlanner*.zip archive found in repository root."
-            echo "Upload the project ZIP to the repository root."
-            exit 1
-          fi
-
-          newest=""
-          newest_time=-1
+          newest=""; newest_time=-1
           for archive in "${archives[@]}"; do
-            commit_time=$(git log -1 --format=%ct -- "$archive")
-            commit_time=${commit_time:-0}
-            echo "Found: $archive (commit timestamp: $commit_time)"
-            if [ "$commit_time" -gt "$newest_time" ]; then
-              newest="$archive"
-              newest_time="$commit_time"
+            if ! unzip -Z1 "$archive" | grep -Fxq 'StudyPlanner/settings.gradle.kts'; then
+              echo "Skipping non-source archive: $archive"; continue
             fi
+            commit_time=$(git log -1 --format=%ct -- "$archive"); commit_time=${commit_time:-0}
+            if [ "$commit_time" -gt "$newest_time" ]; then newest="$archive"; newest_time="$commit_time"; fi
           done
-
-          echo "Using newest archive: $newest"
-          mkdir -p unpacked
-          unzip -q "$newest" -d unpacked
-
-          if [ ! -f unpacked/StudyPlanner/settings.gradle.kts ]; then
-            echo "The ZIP must contain a StudyPlanner/ folder with settings.gradle.kts."
-            find unpacked -maxdepth 3 -type f | head -80
-            exit 1
-          fi
-          if [ ! -f unpacked/StudyPlanner/app/build.gradle.kts ]; then
-            echo "The ZIP does not contain app/build.gradle.kts."
-            exit 1
-          fi
-
-      - name: Build installable debug APK
+          if [ -z "$newest" ]; then echo "No source ZIP containing StudyPlanner/settings.gradle.kts"; exit 1; fi
+          mkdir -p unpacked && unzip -q "$newest" -d unpacked
+          test -f unpacked/StudyPlanner/app/build.gradle.kts
+      - name: Build debug APK
         working-directory: unpacked/StudyPlanner
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleDebug
-
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -104,7 +70,6 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleRelease
-
       - name: Get Android SHA-1 fingerprint
         working-directory: unpacked/StudyPlanner
         env:
@@ -112,29 +77,120 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon :app:signingReport
-
-      - name: Upload debug APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Package Android APKs
+        run: |
+          mkdir -p android-package
+          cp unpacked/StudyPlanner/app/build/outputs/apk/debug/app-debug.apk android-package/StudyPlanner-debug.apk
+          cp unpacked/StudyPlanner/app/build/outputs/apk/release/app-release.apk android-package/StudyPlanner-release.apk
+          (cd android-package && zip -q ../StudyPlanner-Android.zip ./*)
+      - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-debug-apk
-          path: unpacked/StudyPlanner/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
-      - name: Upload release APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: StudyPlanner-release-apk
-          path: unpacked/StudyPlanner/app/build/outputs/apk/release/app-release.apk
+          name: StudyPlanner-Android
+          path: StudyPlanner-Android.zip
           if-no-files-found: error
           retention-days: 90
-
-      - name: Upload source project for review
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-source-review
+          name: StudyPlanner-Android-source
           path: |
             unpacked/StudyPlanner/
             !unpacked/StudyPlanner/.gradle/**
             !unpacked/StudyPlanner/**/build/**
           if-no-files-found: error
           retention-days: 7
+
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate iOS starter project
+        run: |
+          set -euo pipefail
+          mkdir -p ios/Sources
+          cat > ios/project.yml <<'SPEC'
+          name: StudyPlanner
+          options:
+            bundleIdPrefix: com.example.studyplanner
+            deploymentTarget:
+              iOS: "16.0"
+          settings:
+            base:
+              SWIFT_VERSION: 5.0
+              TARGETED_DEVICE_FAMILY: "1,2"
+          targets:
+            StudyPlanner:
+              type: application
+              platform: iOS
+              sources:
+                - Sources
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.example.studyplanner.ios
+                  INFOPLIST_KEY_CFBundleDisplayName: StudyPlanner
+                  GENERATE_INFOPLIST_FILE: YES
+                  CODE_SIGNING_ALLOWED: NO
+          SPEC
+          cat > ios/Sources/StudyPlannerApp.swift <<'SWIFT'
+          import SwiftUI
+
+          @main
+          struct StudyPlannerApp: App {
+              var body: some Scene {
+                  WindowGroup { ContentView() }
+              }
+          }
+
+          struct ContentView: View {
+              var body: some View {
+                  ZStack {
+                      Color(red: 0.055, green: 0.065, blue: 0.09).ignoresSafeArea()
+                      VStack(spacing: 16) {
+                          Image(systemName: "book.closed.fill")
+                              .font(.system(size: 42, weight: .medium))
+                              .foregroundStyle(.cyan)
+                          Text("StudyPlanner")
+                              .font(.largeTitle.bold())
+                              .foregroundStyle(.white)
+                          Text("iOS-заготовка создана. Экраны, синхронизацию МЭШ и ИИ нужно переносить отдельно из Android-версии.")
+                              .multilineTextAlignment(.center)
+                              .foregroundStyle(.white.opacity(0.72))
+                              .padding(.horizontal, 28)
+                      }
+                  }
+                  .preferredColorScheme(.dark)
+              }
+          }
+          SWIFT
+          cat > ios/README.md <<'DOC'
+          # StudyPlanner iOS starter
+          This is a minimal SwiftUI starter project for the cloud build pipeline.
+          It is not feature-equivalent to Android yet. The generated IPA is unsigned and cannot be installed on a physical iPhone. Device installation requires Apple signing credentials and a provisioning profile.
+          DOC
+          xcodegen generate --spec ios/project.yml --project ios/StudyPlanner.xcodeproj
+      - name: Build unsigned iOS device app
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/StudyPlanner.xcodeproj -scheme StudyPlanner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/StudyPlannerDerived" CODE_SIGNING_ALLOWED=NO build
+          APP_PATH="$RUNNER_TEMP/StudyPlannerDerived/Build/Products/Release-iphoneos/StudyPlanner.app"
+          test -d "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/StudyPlanner.app"
+          (cd "$RUNNER_TEMP/ipa" && zip -qr "$GITHUB_WORKSPACE/StudyPlanner-iOS-unsigned.ipa" Payload)
+      - name: Package iOS Xcode project
+        run: |
+          cd ios
+          zip -qr ../StudyPlanner-iOS-Source.zip project.yml README.md Sources StudyPlanner.xcodeproj
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyPlanner-iOS-unsigned
+          path: StudyPlanner-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyPlanner-iOS-Source
+          path: StudyPlanner-iOS-Source.zip
+          if-no-files-found: error
+          retention-days: 90
