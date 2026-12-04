@@ -168,7 +168,7 @@ jobs:
           This is a minimal SwiftUI starter project for the cloud build pipeline.
           It is not feature-equivalent to Android yet. The generated IPA is unsigned and cannot be installed on a physical iPhone. Device installation requires Apple signing credentials and a provisioning profile.
           DOC
-          xcodegen generate --spec ios/project.yml --project ios/StudyPlanner.xcodeproj
+          cd ios xcodegen generate --spec project.yml
       - name: Build unsigned iOS device app
         run: |
           set -euo pipefail
