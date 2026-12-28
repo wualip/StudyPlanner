@@ -73,12 +73,12 @@ jobs:
         run: python3 tools/patch_studyplanner_351.py
       - name: Apply StudyPlanner 3.52 official MESH averages patch
         run: python3 tools/patch_studyplanner_352.py
-      - name: Apply StudyPlanner 3.53 MESH average parser fix
-        run: python3 tools/patch_studyplanner_353.py
-      - name: Package StudyPlanner 3.53 source
+      - name: Apply StudyPlanner 3.54 MESH average parser fix
+        run: python3 tools/patch_studyplanner_354.py
+      - name: Package StudyPlanner 3.54 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.53-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.54-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -115,8 +115,8 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.53-source-zip
-          path: StudyPlanner-3.53-source.zip
+          name: StudyPlanner-3.54-source-zip
+          path: StudyPlanner-3.54-source.zip
           if-no-files-found: error
           retention-days: 90
 
