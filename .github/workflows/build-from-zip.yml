@@ -60,9 +60,6 @@ jobs:
           if [ -z "$newest" ]; then echo "No source ZIP containing StudyPlanner/settings.gradle.kts"; exit 1; fi
           mkdir -p unpacked && unzip -q "$newest" -d unpacked
           test -f unpacked/StudyPlanner/app/build.gradle.kts
-      - name: Build debug APK
-        working-directory: unpacked/StudyPlanner
-        run: gradle --no-daemon :app:assembleDebug
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -80,7 +77,6 @@ jobs:
       - name: Package Android APKs
         run: |
           mkdir -p android-package
-          cp unpacked/StudyPlanner/app/build/outputs/apk/debug/app-debug.apk android-package/StudyPlanner-debug.apk
           cp unpacked/StudyPlanner/app/build/outputs/apk/release/app-release.apk android-package/StudyPlanner-release.apk
           (cd android-package && zip -q ../StudyPlanner-Android.zip ./*)
       - uses: actions/upload-artifact@v4
