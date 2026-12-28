@@ -64,10 +64,12 @@ jobs:
         run: python3 tools/patch_studyplanner_347.py
       - name: Apply StudyPlanner 3.48 CDZ radio-fill fix
         run: python3 tools/patch_studyplanner_348.py
-      - name: Package StudyPlanner 3.48 source
+      - name: Apply StudyPlanner 3.49 full homework history patch
+        run: python3 tools/patch_studyplanner_349.py
+      - name: Package StudyPlanner 3.49 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.48-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.49-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
