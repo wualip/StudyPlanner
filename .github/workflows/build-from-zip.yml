@@ -69,10 +69,12 @@ jobs:
         run: python3 tools/patch_studyplanner_349.py
       - name: Apply StudyPlanner 3.50 academic-year homework patch
         run: python3 tools/patch_studyplanner_350.py
-      - name: Package StudyPlanner 3.50 source
+      - name: Apply StudyPlanner 3.51 live grade refresh patch
+        run: python3 tools/patch_studyplanner_351.py
+      - name: Package StudyPlanner 3.51 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.50-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.51-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -109,8 +111,8 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.50-source-zip
-          path: StudyPlanner-3.50-source.zip
+          name: StudyPlanner-3.51-source-zip
+          path: StudyPlanner-3.51-source.zip
           if-no-files-found: error
           retention-days: 90
 
