@@ -38,6 +38,11 @@ mesh.write_text(s, encoding="utf-8")
 
 worker = root / "app/src/main/java/com/example/studyplanner/MeshSyncWorker.kt"
 s = worker.read_text(encoding="utf-8")
+if "import java.time.LocalDate" not in s:
+    import_pos = s.find("import ")
+    if import_pos < 0:
+        raise SystemExit("No import section found in MeshSyncWorker.kt")
+    s = s[:import_pos] + "import java.time.LocalDate\\n" + s[import_pos:]
 if 'import java.time.LocalDate' not in s:
     s = s.replace('import java.util.concurrent.TimeUnit\\n', 'import java.util.concurrent.TimeUnit\\nimport java.time.LocalDate\\n', 1)
 old = '''fun mergeTasks(context: Context, imported: List<StudyTask>) {
