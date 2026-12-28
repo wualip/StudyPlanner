@@ -70,7 +70,8 @@ jobs:
           root = Path("unpacked/StudyPlanner")
           main = root / "app/src/main/java/com/example/studyplanner/MainActivity.kt"
           source = main.read_text()
-          pattern = r'''            if \\(radioControls\\.isNotEmpty\\(\\)\\) \\{\\n                val groups = radioControls\\.groupBy \\{ it\\.optString\\("group"\\)\\.ifBlank \\{ "radio-\\$\\{it\\.optInt\\("index"\\)\\}" \\} \\}\\n                // A plain answer like True/False cannot safely identify which of several separate radio questions it belongs to\\.\\n                // Therefore radio auto-fill is enabled only when the page contains exactly one radio group\\.\\n                if \\(groups\\.size == 1\\) \\{.*?\\n                \\}\\n            \\}\\n'''
+          start = source.index("            if (radioControls.isNotEmpty()) {")
+          end = source.index("\\n            if (valueControls.size == 1)", start)
           replacement = """            if (radioControls.isNotEmpty()) {
                 val groups = radioControls.groupBy { it.optString("group").ifBlank { "radio-${it.optInt("index")}" } }
                 val usedAnswers = mutableSetOf<String>()
