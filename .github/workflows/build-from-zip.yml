@@ -73,20 +73,23 @@ jobs:
           end = source.index("\n            if (valueControls.size == 1)", start)
           replacement = """            if (radioControls.isNotEmpty()) {
                 val groups = radioControls.groupBy { it.optString("group").ifBlank { "radio-${it.optInt("index")}" } }
-                val usedAnswers = mutableSetOf<String>()
-                for ((_, group) in groups) {
-                    val matches = group.mapNotNull { control ->
-                        val label = normalizeCdzOption(control.optString("label"))
-                        answerLines.firstOrNull { candidate ->
-                            val normalized = normalizeCdzOption(candidate)
-                            normalized == label && normalized !in usedAnswers
-                        }?.let { control to it }
+                val orderedGroups = groups.values.toList()
+                for ((groupIndex, group) in orderedGroups.withIndex()) {
+                    val preferredAnswer = answerLines.getOrNull(groupIndex)
+                        .takeIf { answerLines.size == orderedGroups.size }
+                    val matches = if (preferredAnswer != null) {
+                        group.filter { normalizeCdzOption(it.optString("label")) == normalizeCdzOption(preferredAnswer) }
+                            .map { it to preferredAnswer }
+                    } else {
+                        group.mapNotNull { control ->
+                            val label = normalizeCdzOption(control.optString("label"))
+                            answerLines.firstOrNull { normalizeCdzOption(it) == label }?.let { control to it }
+                        }
                     }
                     // Fill only an unambiguous exact match within this radio group.
                     if (matches.size == 1) {
                         val (control, value) = matches[0]
                         fillControls.put(JSONObject().put("index", control.optInt("index")).put("kind", "radio").put("answer", value))
-                        usedAnswers.add(normalizeCdzOption(value))
                     }
                 }
             }
