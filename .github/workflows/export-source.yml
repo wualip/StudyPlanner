@@ -1,0 +1,33 @@
+name: Export StudyPlanner source (temporary)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/export-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Extract latest StudyPlanner source archive
+        run: |
+          set -euo pipefail
+          ARCHIVE="$(find . -maxdepth 1 -type f -name 'StudyPlanner*.zip' -printf '%f\n' | sort -V | tail -n 1)"
+          test -n "$ARCHIVE"
+          mkdir extracted
+          unzip -q "$ARCHIVE" -d extracted
+          test -d extracted/StudyPlanner
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studyplanner-source-3.46
+          path: extracted/StudyPlanner/
+          if-no-files-found: error
+          retention-days: 3
