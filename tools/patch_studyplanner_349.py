@@ -33,10 +33,11 @@ old = '''        val from = LocalDate.now().minusDays(7)
 new = '''        val from = LocalDate.now().minusDays(7)
         val to = LocalDate.now().plusDays(30)
         val homeworkToday = LocalDate.now()
+        val historyAlreadyLoaded = homeworkHistoryPrefs.getBoolean("complete", false)
         val homeworkById = linkedMapOf<String, StudyTask>()
-        // Read MESH homework history in exact weekly windows. A single wide date
-        // request can omit older diary pages, so walk backwards week by week.
-        var homeworkFrom = homeworkToday.minusYears(5)
+        // First sync walks five years of MESH diary history week by week. Later
+        // syncs refresh only the recent 30 days to avoid repeatedly querying years.
+        var homeworkFrom = if (historyAlreadyLoaded) homeworkToday.minusDays(30) else homeworkToday.minusYears(5)
         val homeworkTo = homeworkToday.plusDays(30)
         while (!homeworkFrom.isAfter(homeworkTo)) {
             val homeworkUntil = minOf(homeworkFrom.plusDays(6), homeworkTo)
@@ -69,13 +70,19 @@ new = '''        val from = LocalDate.now().minusDays(7)
                 homeworkById[task.id] = if (previous != null && previous.done && !task.done) task.copy(done = true) else task
             }
             homeworkFrom = homeworkUntil.plusDays(1)
-            if (!homeworkFrom.isAfter(homeworkTo)) delay(120)
+            if (!homeworkFrom.isAfter(homeworkTo)) delay(300)
         }
+        if (!historyAlreadyLoaded) homeworkHistoryPrefs.edit().putBoolean("complete", true).apply()
         val tasks = homeworkById.values.toList()
 '''
 if old not in source:
     raise SystemExit("Expected 3.48 homework query block not found; refusing to patch")
 source = source.replace(old, new, 1)
+source = source.replace(
+    "    private val store = MeshTokenStore(context)\\n",
+    "    private val store = MeshTokenStore(context)\\n    private val homeworkHistoryPrefs = context.getSharedPreferences(\\"mesh_homework_history\\", Context.MODE_PRIVATE)\\n",
+    1
+)
 mesh.write_text(source, encoding="utf-8")
 
 gradle = root / "app/build.gradle.kts"
