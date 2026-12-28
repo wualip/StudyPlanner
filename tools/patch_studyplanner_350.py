@@ -39,12 +39,12 @@ mesh.write_text(s, encoding="utf-8")
 worker = root / "app/src/main/java/com/example/studyplanner/MeshSyncWorker.kt"
 s = worker.read_text(encoding="utf-8")
 if "import java.time.LocalDate" not in s:
-    import_pos = s.find("import ")
-    if import_pos < 0:
-        raise SystemExit("No import section found in MeshSyncWorker.kt")
-    s = s[:import_pos] + "import java.time.LocalDate\\n" + s[import_pos:]
-if 'import java.time.LocalDate' not in s:
-    s = s.replace('import java.util.concurrent.TimeUnit\\n', 'import java.util.concurrent.TimeUnit\\nimport java.time.LocalDate\\n', 1)
+    lines = s.splitlines(keepends=True)
+    package_index = next((i for i, line in enumerate(lines) if line.lstrip().startswith("package ")), None)
+    if package_index is None:
+        raise SystemExit("Package declaration not found in MeshSyncWorker.kt")
+    lines.insert(package_index + 1, "\\nimport java.time.LocalDate\\n")
+    s = "".join(lines)
 old = '''fun mergeTasks(context: Context, imported: List<StudyTask>) {
     val existing = TaskStorage.load(context).associateBy { it.id }.toMutableMap()
     imported.forEach { incoming ->
