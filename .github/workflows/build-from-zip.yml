@@ -66,12 +66,11 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
           root = Path("unpacked/StudyPlanner")
           main = root / "app/src/main/java/com/example/studyplanner/MainActivity.kt"
           source = main.read_text()
           start = source.index("            if (radioControls.isNotEmpty()) {")
-          end = source.index("\\n            if (valueControls.size == 1)", start)
+          end = source.index("\n            if (valueControls.size == 1)", start)
           replacement = """            if (radioControls.isNotEmpty()) {
                 val groups = radioControls.groupBy { it.optString("group").ifBlank { "radio-${it.optInt("index")}" } }
                 val usedAnswers = mutableSetOf<String>()
@@ -92,9 +91,7 @@ jobs:
                 }
             }
 """
-          source, count = re.subn(pattern, replacement, source, flags=re.S)
-          if count != 1:
-              raise SystemExit(f"Ожидался один старый блок radio-групп, найдено: {count}")
+          source = source[:start] + replacement + source[end:]
           old_scan = """          radioNodes.forEach((e,index)=>{
             const labelNode=choiceLabel(e);
             const label=clean(labelNode?.innerText||labelNode?.textContent||e.getAttribute('aria-label')||'').slice(0,180);
