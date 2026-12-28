@@ -43,7 +43,7 @@ if "import java.time.LocalDate" not in s:
     package_index = next((i for i, line in enumerate(lines) if line.lstrip().startswith("package ")), None)
     if package_index is None:
         raise SystemExit("Package declaration not found in MeshSyncWorker.kt")
-    lines.insert(package_index + 1, "\\nimport java.time.LocalDate\\n")
+    lines.insert(package_index + 1, "\nimport java.time.LocalDate\n")
     s = "".join(lines)
 old = '''fun mergeTasks(context: Context, imported: List<StudyTask>) {
     val existing = TaskStorage.load(context).associateBy { it.id }.toMutableMap()
