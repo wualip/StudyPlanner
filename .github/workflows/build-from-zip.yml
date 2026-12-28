@@ -1,4 +1,5 @@
 name: Build StudyPlanner Android + iOS
+# 3.54 workflow: skip obsolete 3.53 parser patch
 
 on:
   workflow_dispatch:
