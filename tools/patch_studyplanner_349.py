@@ -30,12 +30,14 @@ old = '''        val from = LocalDate.now().minusDays(7)
             )
         }
 '''
-new = '''        val today = LocalDate.now()
+new = '''        val from = LocalDate.now().minusDays(7)
+        val to = LocalDate.now().plusDays(30)
+        val homeworkToday = LocalDate.now()
         val homeworkById = linkedMapOf<String, StudyTask>()
         // Read MESH homework history in exact weekly windows. A single wide date
         // request can omit older diary pages, so walk backwards week by week.
-        var homeworkFrom = today.minusYears(5)
-        val homeworkTo = today.plusDays(30)
+        var homeworkFrom = homeworkToday.minusYears(5)
+        val homeworkTo = homeworkToday.plusDays(30)
         while (!homeworkFrom.isAfter(homeworkTo)) {
             val homeworkUntil = minOf(homeworkFrom.plusDays(6), homeworkTo)
             val homework = getAuthed("https://school.mos.ru/api/family/web/v1/homeworks?from=$homeworkFrom&to=$homeworkUntil&student_id=$studentId")
