@@ -74,7 +74,7 @@ helper = '''    private suspend fun getAuthedArray(url: String, headers: Map<Str
                         average = periods.optJSONObject(periods.length() - 1)?.optString("avg_five").orEmpty().trim()
                 }
                 val numeric = average.replace(',', '.')
-                if (subject.isBlank() || !numeric.matches(Regex("\\d+(?:\\.\\d+)?"))) null
+                if (subject.isBlank() || !numeric.matches(Regex("\\\\d+(?:\\\\.\\\\d+)?"))) null
                 else "$subject · $numeric"
             }
         } catch (_: Exception) {
