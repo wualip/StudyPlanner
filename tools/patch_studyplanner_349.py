@@ -79,8 +79,8 @@ if old not in source:
     raise SystemExit("Expected 3.48 homework query block not found; refusing to patch")
 source = source.replace(old, new, 1)
 source = source.replace(
-    "    private val store = MeshTokenStore(context)\\n",
-    "    private val store = MeshTokenStore(context)\\n    private val homeworkHistoryPrefs = context.getSharedPreferences(\\"mesh_homework_history\\", Context.MODE_PRIVATE)\\n",
+    '    private val store = MeshTokenStore(context)\n',
+    '    private val store = MeshTokenStore(context)\n    private val homeworkHistoryPrefs = context.getSharedPreferences("mesh_homework_history", Context.MODE_PRIVATE)\n',
     1
 )
 mesh.write_text(source, encoding="utf-8")
