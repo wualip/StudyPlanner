@@ -60,12 +60,14 @@ jobs:
           if [ -z "$newest" ]; then echo "No source ZIP containing StudyPlanner/settings.gradle.kts"; exit 1; fi
           mkdir -p unpacked && unzip -q "$newest" -d unpacked
           test -f unpacked/StudyPlanner/app/build.gradle.kts
-      - name: Apply StudyPlanner 3.47 CDZ radio-group fix
+      - name: Apply StudyPlanner 3.47 baseline patch
         run: python3 tools/patch_studyplanner_347.py
-      - name: Package StudyPlanner 3.47 source
+      - name: Apply StudyPlanner 3.48 CDZ radio-fill fix
+        run: python3 tools/patch_studyplanner_348.py
+      - name: Package StudyPlanner 3.48 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.47-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.48-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -102,8 +104,8 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.47-source-zip
-          path: StudyPlanner-3.47-source.zip
+          name: StudyPlanner-3.48-source-zip
+          path: StudyPlanner-3.48-source.zip
           if-no-files-found: error
           retention-days: 90
 
