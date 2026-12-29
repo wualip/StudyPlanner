@@ -1,4 +1,4 @@
-name: Build StudyPlanner Android + iOS
+name: Build StudyPlanner Android
 # 3.60 workflow: restore authenticated MESH requests and isolate report headers
 
 on:
@@ -144,7 +144,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.63-source-zip
+          name: StudyPlanner-3.64-source-zip
           path: StudyPlanner-3.63-source.zip
           if-no-files-found: error
           retention-days: 90
