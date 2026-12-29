@@ -58,8 +58,8 @@ mesh.write_text(s, encoding="utf-8")
 
 s = main.read_text(encoding="utf-8")
 start_mark = s.index("        data class ParsedMark(")
-        end_mark = s.index("        fun weightedAverage", start_mark)
-        parsed_block = """        data class ParsedMark(val date: LocalDate?, val subject: String, val grade: Int, val weight: Int, val original: String, val isPoint: Boolean, val metadata: String)
+end_mark = s.index("        fun weightedAverage", start_mark)
+parsed_block = """        data class ParsedMark(val date: LocalDate?, val subject: String, val grade: Int, val weight: Int, val original: String, val isPoint: Boolean, val metadata: String)
         val parsed = rawRows.mapNotNull { row ->
             val parts = row.split(" · ")
             if (parts.size < 3) return@mapNotNull null
@@ -72,7 +72,7 @@ start_mark = s.index("        data class ParsedMark(")
             ParsedMark(StudyDates.dateOf(parts.first()), subject, gradeMatch.groupValues[1].toInt(), weight, "${parts.first()} · $subject · $value", isPoint, metadata)
         }
 """
-        s = s.substring(0, start_mark) + parsed_block + s.substring(end_mark)
+s = s.substring(0, start_mark) + parsed_block + s.substring(end_mark)
 old = '''        val marks = parsed.filter { mark ->
             mark.date != null && !mark.date.isBefore(periodStart) && !mark.date.isAfter(periodEnd)
         }'''
