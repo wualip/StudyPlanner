@@ -96,9 +96,30 @@ s = s.replace(
 )
 s = s.replace(
     'val bySubject = officialRows',
-    'val bySubject = marks.groupBy { it.subject }.map { (subject, values) -> subject to weightedAverage(values) }.sortedBy { it.first }',
+    'val bySubject = marks.groupBy { it.subject }.toSortedMap()',
     1
 )
+old_subject_loop = '''        bySubject.forEach { (subject, subjectAverage) ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }'''
+new_subject_loop = '''        bySubject.forEach { (subject, subjectMarks) ->
+            val subjectAverage = weightedAverage(subjectMarks)
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }'''
+if old_subject_loop not in s:
+    raise SystemExit("3.64: subject loop anchor not found")
+s = s.replace(old_subject_loop, new_subject_loop, 1)
+old_subject_row = '''            subjectsCard.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            val bar = android.widget.ProgressBar'''
+new_subject_row = '''            subjectsCard.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            val weightDetails = subjectMarks.joinToString(" · ") { "${it.grade}×${it.weight}" }
+            val weightTotal = subjectMarks.sumOf { it.weight }
+            subjectsCard.addView(
+                label("Оценки и веса: $weightDetails · сумма весов: $weightTotal", muted, 9.5f, false),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3) }
+            )
+            val bar = android.widget.ProgressBar'''
+if old_subject_row not in s:
+    raise SystemExit("3.64: subject row anchor not found")
+s = s.replace(old_subject_row, new_subject_row, 1)
 s = s.replace(
     'subjectsCard.addView(label("СРЕДНИЙ БАЛЛ ПО ПРЕДМЕТАМ · ДАННЫЕ МЭШ", white, 11f, true))',
     'subjectsCard.addView(label("СРЕДНИЙ БАЛЛ ПО ПРЕДМЕТАМ · ВЫБРАННЫЙ ПЕРИОД", white, 11f, true))',
