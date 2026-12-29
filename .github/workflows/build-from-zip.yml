@@ -119,10 +119,12 @@ jobs:
         run: python3 tools/patch_studyplanner_367.py
       - name: Apply StudyPlanner 3.68 Digital Teacher launch action
         run: python3 tools/patch_studyplanner_368.py
-      - name: Package StudyPlanner 3.68 source
+      - name: Apply StudyPlanner 3.69 Digital Teacher MathQuill support
+        run: python3 tools/patch_studyplanner_369.py
+      - name: Package StudyPlanner 3.69 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.68-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.69-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -152,7 +154,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.68-source-zip
-          path: StudyPlanner-3.67-source.zip
+          name: StudyPlanner-3.69-source-zip
+          path: StudyPlanner-3.69-source.zip
           if-no-files-found: error
           retention-days: 90
