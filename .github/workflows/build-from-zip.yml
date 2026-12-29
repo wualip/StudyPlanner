@@ -1,5 +1,5 @@
 name: Build StudyPlanner Android + iOS
-# 3.54 workflow: skip obsolete 3.53 parser patch
+# 3.55 workflow: add MESH averages diagnostics
 
 on:
   workflow_dispatch:
@@ -76,10 +76,12 @@ jobs:
         run: python3 tools/patch_studyplanner_352.py
       - name: Apply StudyPlanner 3.54 MESH average parser fix
         run: python3 tools/patch_studyplanner_354.py
-      - name: Package StudyPlanner 3.54 source
+      - name: Apply StudyPlanner 3.55 MESH average diagnostics
+        run: python3 tools/patch_studyplanner_355.py
+      - name: Package StudyPlanner 3.55 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.54-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.55-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -116,7 +118,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.54-source-zip
+          name: StudyPlanner-3.55-source-zip
           path: StudyPlanner-3.54-source.zip
           if-no-files-found: error
           retention-days: 90
