@@ -57,17 +57,9 @@ s = s.replace(old, new, 1)
 mesh.write_text(s, encoding="utf-8")
 
 s = main.read_text(encoding="utf-8")
-old = '''        data class ParsedMark(val date: LocalDate?, val subject: String, val grade: Int, val weight: Int, val original: String)
-        val parsed = rawRows.mapNotNull { row ->
-            val parts = row.split(" · ")
-            if (parts.size < 3) return@mapNotNull null
-            val value = parts.getOrNull(2)?.trim() ?: return@mapNotNull null
-            val gradeMatch = Regex("^([1-5])(?:[.,]0)?[+-]?$", RegexOption.IGNORE_CASE).matchEntire(value) ?: return@mapNotNull null
-            val subject = parts[1].trim().ifBlank { "Без предмета" }
-            val weight = parts.getOrNull(3)?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-            ParsedMark(StudyDates.dateOf(parts.first()), subject, gradeMatch.groupValues[1].toInt(), weight, "\${parts.first()} · $subject · $value")
-        }'''
-new = '''        data class ParsedMark(val date: LocalDate?, val subject: String, val grade: Int, val weight: Int, val original: String, val isPoint: Boolean, val metadata: String)
+start_mark = s.index("        data class ParsedMark(")
+        end_mark = s.index("        fun weightedAverage", start_mark)
+        parsed_block = """        data class ParsedMark(val date: LocalDate?, val subject: String, val grade: Int, val weight: Int, val original: String, val isPoint: Boolean, val metadata: String)
         val parsed = rawRows.mapNotNull { row ->
             val parts = row.split(" · ")
             if (parts.size < 3) return@mapNotNull null
@@ -77,11 +69,10 @@ new = '''        data class ParsedMark(val date: LocalDate?, val subject: String
             val weight = parts.getOrNull(3)?.toIntOrNull()?.coerceAtLeast(1) ?: 1
             val isPoint = parts.getOrNull(5) == "POINT"
             val metadata = parts.getOrNull(6).orEmpty()
-            ParsedMark(StudyDates.dateOf(parts.first()), subject, gradeMatch.groupValues[1].toInt(), weight, "\${parts.first()} · $subject · $value", isPoint, metadata)
-        }'''
-if old not in s:
-    raise SystemExit("3.65: parsed mark model anchor missing")
-s = s.replace(old, new, 1)
+            ParsedMark(StudyDates.dateOf(parts.first()), subject, gradeMatch.groupValues[1].toInt(), weight, "${parts.first()} · $subject · $value", isPoint, metadata)
+        }
+"""
+        s = s.substring(0, start_mark) + parsed_block + s.substring(end_mark)
 old = '''        val marks = parsed.filter { mark ->
             mark.date != null && !mark.date.isBefore(periodStart) && !mark.date.isAfter(periodEnd)
         }'''
