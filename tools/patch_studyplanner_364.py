@@ -46,14 +46,14 @@ old = '''        val cutoff = when (selectedGradePeriod) {
             else -> null
         }
         val marks = parsed.filter { mark -> cutoff == null || (mark.date != null && !mark.date.isBefore(cutoff)) }'''
-new = '''        val today = LocalDate.now()
-        val academicStartYear = if (today.monthValue >= 9) today.year else today.year - 1
+new = '''        val gradeStatsToday = LocalDate.now()
+        val academicStartYear = if (gradeStatsToday.monthValue >= 9) gradeStatsToday.year else gradeStatsToday.year - 1
         val academicStart = LocalDate.of(academicStartYear, 9, 1)
         val (periodStart, periodEnd) = when (selectedGradePeriod) {
             1 -> LocalDate.of(academicStartYear, 9, 1) to LocalDate.of(academicStartYear, 11, 22)
             2 -> LocalDate.of(academicStartYear, 11, 23) to LocalDate.of(academicStartYear + 1, 2, 20)
             3 -> LocalDate.of(academicStartYear + 1, 2, 21) to LocalDate.of(academicStartYear + 1, 5, 31)
-            else -> academicStart to today
+            else -> academicStart to gradeStatsToday
         }
         val marks = parsed.filter { mark ->
             mark.date != null && !mark.date.isBefore(periodStart) && !mark.date.isAfter(periodEnd)
