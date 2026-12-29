@@ -1,5 +1,5 @@
 name: Build StudyPlanner Android + iOS
-# 3.58 workflow: align MESH report cookie with the verified API client
+# 3.60 workflow: restore authenticated MESH requests and isolate report headers
 
 on:
   workflow_dispatch:
@@ -101,10 +101,12 @@ jobs:
         run: python3 tools/patch_studyplanner_358.py
       - name: Apply StudyPlanner 3.59 exact report auth and diagnostics
         run: python3 tools/patch_studyplanner_359.py
-      - name: Package StudyPlanner 3.59 source
+      - name: Apply StudyPlanner 3.60 MESH auth restore fix
+        run: python3 tools/patch_studyplanner_360.py
+      - name: Package StudyPlanner 3.60 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.59-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.60-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -134,7 +136,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.59-source-zip
+          name: StudyPlanner-3.60-source-zip
           path: StudyPlanner-3.59-source.zip
           if-no-files-found: error
           retention-days: 90
