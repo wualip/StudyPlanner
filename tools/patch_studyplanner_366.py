@@ -12,7 +12,7 @@ new='''        aiPane.addView(analyzeButton, LinearLayout.LayoutParams(-1, dp(48
                 aiStatus.text = "Собираем безопасную структуру страницы…"
                 webView.evaluateJavascript(CDZ_DOM_SNAPSHOT_JS) { raw ->
                     try { showCdzSnapshot(org.json.JSONTokener(raw).nextValue() as String); aiStatus.text = "Диагностика страницы готова" }
-                    catch (e: Exception) { aiStatus.text = "Ошибка диагностики: \${e.message ?: "неизвестно"}" }
+                    catch (e: Exception) { aiStatus.text = "Ошибка диагностики: ${e.message ?: "неизвестно"}" }
                 }
             }
         }
@@ -32,20 +32,20 @@ new='''        const buttons = Array.from(document.querySelectorAll('button,[rol
         return JSON.stringify({title:document.title,page:u.origin+u.pathname,text:clean(document.body?.innerText).slice(0,12000),candidates,controls,buttons,mathNodes,customElements,frames,resources:Array.from(new Set(resources)).slice(0,80)});'''
 if old not in s: raise SystemExit('3.66 JS anchor missing')
 s=s.replace(old,new,1)
-old='''            for (i in 0 until buttons.length()) appendLine("• \${buttons.optString(i)}")'''
-new='''            for (i in 0 until buttons.length()) appendLine("• \${buttons.optString(i)}")
-            appendLine("\\\\n--- МАТЕМАТИЧЕСКИЕ / РЕДАКТОРНЫЕ ЭЛЕМЕНТЫ ---")
+old='''            for (i in 0 until buttons.length()) appendLine("• ${buttons.optString(i)}")'''
+new='''            for (i in 0 until buttons.length()) appendLine("• ${buttons.optString(i)}")
+            appendLine("\\n--- МАТЕМАТИЧЕСКИЕ / РЕДАКТОРНЫЕ ЭЛЕМЕНТЫ ---")
             val mathNodes = report.optJSONArray("mathNodes") ?: JSONArray()
-            for (i in 0 until mathNodes.length()) { val n = mathNodes.optJSONObject(i) ?: continue; appendLine("\${n.optString("tag")} class=\${n.optString("class")} role=\${n.optString("role")} aria=\${n.optString("aria")} testid=\${n.optString("testid")} text=\${n.optString("text")}") }
-            appendLine("\\\\n--- CUSTOM ELEMENTS ---")
+            for (i in 0 until mathNodes.length()) { val n = mathNodes.optJSONObject(i) ?: continue; appendLine("${n.optString("tag")} class=${n.optString("class")} role=${n.optString("role")} aria=${n.optString("aria")} testid=${n.optString("testid")} text=${n.optString("text")}") }
+            appendLine("\\n--- CUSTOM ELEMENTS ---")
             val custom = report.optJSONArray("customElements") ?: JSONArray()
-            for (i in 0 until custom.length()) appendLine("• \${custom.optString(i)}")
-            appendLine("\\\\n--- IFRAME (БЕЗ QUERY-ПАРАМЕТРОВ) ---")
+            for (i in 0 until custom.length()) appendLine("• ${custom.optString(i)}")
+            appendLine("\\n--- IFRAME (БЕЗ QUERY-ПАРАМЕТРОВ) ---")
             val frames = report.optJSONArray("frames") ?: JSONArray()
-            for (i in 0 until frames.length()) { val f = frames.optJSONObject(i) ?: continue; appendLine("\${f.optString("title")} · \${f.optString("src")}") }
-            appendLine("\\\\n--- РЕСУРСЫ УРОКА (БЕЗ QUERY-ПАРАМЕТРОВ) ---")
+            for (i in 0 until frames.length()) { val f = frames.optJSONObject(i) ?: continue; appendLine("${f.optString("title")} · ${f.optString("src")}") }
+            appendLine("\\n--- РЕСУРСЫ УРОКА (БЕЗ QUERY-ПАРАМЕТРОВ) ---")
             val resources = report.optJSONArray("resources") ?: JSONArray()
-            for (i in 0 until resources.length()) appendLine("• \${resources.optString(i)}")'''
+            for (i in 0 until resources.length()) appendLine("• ${resources.optString(i)}")'''
 if old not in s: raise SystemExit('3.66 report anchor missing')
 s=s.replace(old,new,1)
 p.write_text(s,encoding='utf-8')
