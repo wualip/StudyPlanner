@@ -113,10 +113,12 @@ jobs:
         run: python3 tools/patch_studyplanner_364.py
       - name: Apply StudyPlanner 3.65 MESH points exclusion patch
         run: python3 tools/patch_studyplanner_365.py
-      - name: Package StudyPlanner 3.65 source
+      - name: Apply StudyPlanner 3.66 Digital Teacher diagnostics
+        run: python3 tools/patch_studyplanner_366.py
+      - name: Package StudyPlanner 3.66 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.65-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.66-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -146,7 +148,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.65-source-zip
-          path: StudyPlanner-3.65-source.zip
+          name: StudyPlanner-3.66-source-zip
+          path: StudyPlanner-3.66-source.zip
           if-no-files-found: error
           retention-days: 90
