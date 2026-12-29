@@ -99,7 +99,8 @@ new = '''        val latest = marks.sortedByDescending { it.date ?: LocalDate.MI
         }
         val pointMetadataSamples = parsed.map { it.metadata }.filter { it.isNotBlank() }.distinct().take(3)
         if (pointRows.isEmpty() && pointMetadataSamples.isNotEmpty()) {
-            content.addView(label("Служебные поля оценок МЭШ: \${pointMetadataSamples.joinToString(" | ")}", muted, 9f, false))
+            val pointMetadataSummary = pointMetadataSamples.joinToString(separator = " | ")
+            content.addView(label("Служебные поля оценок МЭШ: $pointMetadataSummary", muted, 9f, false))
         }'''
 if old not in s:
     raise SystemExit("3.65: latest grades anchor missing")
