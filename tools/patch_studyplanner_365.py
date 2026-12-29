@@ -72,7 +72,7 @@ parsed_block = """        data class ParsedMark(val date: LocalDate?, val subjec
             ParsedMark(StudyDates.dateOf(parts.first()), subject, gradeMatch.groupValues[1].toInt(), weight, "${parts.first()} · $subject · $value", isPoint, metadata)
         }
 """
-s = s.substring(0, start_mark) + parsed_block + s.substring(end_mark)
+s = s[:start_mark] + parsed_block + s[end_mark:]
 old = '''        val marks = parsed.filter { mark ->
             mark.date != null && !mark.date.isBefore(periodStart) && !mark.date.isAfter(periodEnd)
         }'''
