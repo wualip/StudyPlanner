@@ -70,8 +70,15 @@ new = '''            val averages = mutableListOf<String>()
             val overallInfo = if (overall == null) "общий средний не рассчитан" else "общий средний по ${uniqueMarks.size} оценкам с учётом веса"
             Triple(averages, "$info; предметов=${payload.length()}, средние получены=${averages.size}; $overallInfo", overall)
 '''
-if old not in s: raise SystemExit('3.62: average parsing block not found')
-s = s.replace(old, new, 1)
+start = s.find('            val averages = (0 until payload.length()).mapNotNull { index ->')
+end_marker = '            averages to "$info; предметов='
+end = s.find(end_marker, start)
+if start < 0 or end < 0:
+    raise SystemExit('3.62: average parsing block markers not found')
+end = s.find('\n', end)
+if end < 0:
+    raise SystemExit('3.62: average parsing block end not found')
+s = s[:start] + new + s[end + 1:]
 s = s.replace('emptyList<String>() to "Средние МЭШ: $msg"', 'Triple(emptyList<String>(), "Средние МЭШ: $msg", null)', 1)
 s = s.replace('val (officialAverages, averageDiagnostic) = loadOfficialAverages(studentId)',
               'val (officialAverages, averageDiagnostic, officialOverallAverage) = loadOfficialAverages(studentId)', 1)
