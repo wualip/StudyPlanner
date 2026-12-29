@@ -44,7 +44,7 @@ new = """                                    val hasMathEditors = (page.optJSONA
                                     val answerInstruction = if (hasMathEditors) {
                                         "РЕШИ ЗАДАНИЕ И ВЕРНИ РОВНО ${page.optJSONArray("mathFields")?.length() ?: 0} строк(и) LaTeX — по одной для каждого математического редактора в порядке их появления. Только выражения LaTeX, без нумерации, пояснений, Markdown и блоков кода. Используй корректный LaTeX, например 4194304, \\\\frac{1}{2}, x^2. Если ответ нельзя определить, явно напиши ‘недостаточно данных’ вместо догадки."
                                     } else if (answerStyle == "brief") {"""
-if old not in s: throw new Error("3.69 AI instruction anchor missing");
+if old not in s: raise SystemExit("3.69 AI instruction anchor missing")
 s = s.replace(old, new, 1);
 
 old = """      const buttons = Array.from(document.querySelectorAll('.MuiButtonGroup-root button,[role=group] button'));"""
@@ -101,7 +101,7 @@ new = """          const filledBeforePage=filled;
             }
           }
           for(const pair of pairs){"""
-if old not in s: throw new Error("3.69 MathQuill fill anchor missing");
+if old not in s: raise SystemExit("3.69 MathQuill fill anchor missing")
 s = s.replace(old, new, 1);
 
 p.write_text(s, encoding="utf-8")
@@ -113,7 +113,7 @@ b = b.replace("versionCode = 78", "versionCode = 79", 1)
 b = b.replace('versionName = "3.68-digital-teacher-launch-button"', 'versionName = "3.69-digital-teacher-mathquill"', 1)
 bp.write_text(b, encoding="utf-8")
 (root / "CHANGELOG_3.69.txt").write_text(
-    "StudyPlanner 3.69 — поддержка математического «Цифрового учителя»\\n\\n"
+    "StudyPlanner 3.69 — поддержка математического «Цифрового учителя»\n\\n"
     "- Распознаётся страница /01math/maths/lesson и её редакторы MathQuill.\\n"
     "- Условие передаётся Study AI вместе с количеством математических полей.\\n"
     "- LaTeX-ответы записываются через API MathQuill и проверяются по скрытым полям формы.\\n"
