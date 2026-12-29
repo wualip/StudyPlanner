@@ -141,6 +141,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: StudyPlanner-3.62-source-zip
-          path: StudyPlanner-3.61-source.zip
+          path: StudyPlanner-3.62-source.zip
           if-no-files-found: error
           retention-days: 90
