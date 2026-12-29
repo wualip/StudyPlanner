@@ -108,3 +108,5 @@ b = b.replace("versionCode = 64", "versionCode = 65", 1).replace('versionName = 
 build.write_text(b, encoding="utf-8")
 (root / "CHANGELOG_3.55.txt").write_text("StudyPlanner 3.55 — диагностика средних МЭШ\\n\\n- Добавлена безопасная диагностика HTTP-ответа и структуры JSON отчёта МЭШ.\\n- Диагностика видна на главном экране, если средние не загрузились.\\n- Токены, cookies и содержимое оценок не выводятся.\\n", encoding="utf-8")
 print("StudyPlanner 3.55 patch applied")
+
+# Re-trigger build with the 3.55 workflow definition.
