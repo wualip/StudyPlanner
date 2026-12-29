@@ -62,3 +62,12 @@ helper='''    /** Copies actual MESH material values while recursively removing 
 
     /** Builds a value-free description of the MESH materials tree for diagnostics. */
     private fun buildCdzSchema(value: Any?, depth: Int = 0): String {'''
+
+bp=root/'app/build.gradle.kts'
+b=bp.read_text(encoding='utf-8')
+if 'versionCode = 76' not in b or 'versionName = "3.66-digital-teacher-diagnostics"' not in b:
+    raise SystemExit('3.66 baseline mismatch')
+b=b.replace('versionCode = 76','versionCode = 77',1).replace('versionName = "3.66-digital-teacher-diagnostics"','versionName = "3.67-cdz-material-data-snapshot"',1)
+bp.write_text(b,encoding='utf-8')
+(root/'CHANGELOG_3.67.txt').write_text('StudyPlanner 3.67 — реальные данные материалов ЦДЗ\\n\\n- Кнопка копирует фактические JSON-значения материалов МЭШ, а не только схему полей.\\n- Сохраняются полезные идентификаторы, типы, названия, действия и вложенные данные.\\n- Поля с токенами, авторизацией, cookies, паролями и секретами исключаются.\\n- Query/fragment URL удаляются; длинные отчёты ограничиваются.\\n',encoding='utf-8')
+print('StudyPlanner 3.67 real materials snapshot applied')
