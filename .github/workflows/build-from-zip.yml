@@ -1,5 +1,5 @@
 name: Build StudyPlanner Android + iOS
-# 3.55 workflow: add MESH averages diagnostics
+# 3.56 workflow: robust MESH current academic year detection
 
 on:
   workflow_dispatch:
@@ -78,10 +78,12 @@ jobs:
         run: python3 tools/patch_studyplanner_354.py
       - name: Apply StudyPlanner 3.55 MESH average diagnostics
         run: python3 tools/patch_studyplanner_355.py
-      - name: Package StudyPlanner 3.55 source
+      - name: Apply StudyPlanner 3.56 current academic year detection
+        run: python3 tools/patch_studyplanner_356.py
+      - name: Package StudyPlanner 3.56 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.55-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.56-source.zip" StudyPlanner
       - name: Build signed release APK
         working-directory: unpacked/StudyPlanner
         env:
@@ -118,7 +120,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.55-source-zip
+          name: StudyPlanner-3.56-source-zip
           path: StudyPlanner-3.55-source.zip
           if-no-files-found: error
           retention-days: 90
