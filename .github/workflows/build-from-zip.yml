@@ -103,10 +103,12 @@ jobs:
         run: python3 tools/patch_studyplanner_359.py
       - name: Apply StudyPlanner 3.60 MESH auth restore fix
         run: python3 tools/patch_studyplanner_360.py
-      - name: Package StudyPlanner 3.60 source
+      - name: Apply StudyPlanner 3.61 MESH subject averages API
+        run: python3 tools/patch_studyplanner_361.py
+      - name: Package StudyPlanner 3.61 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.60-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.61-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -136,7 +138,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.60-source-zip
-          path: StudyPlanner-3.59-source.zip
+          name: StudyPlanner-3.61-source-zip
+          path: StudyPlanner-3.61-source.zip
           if-no-files-found: error
           retention-days: 90
