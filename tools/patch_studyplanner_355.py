@@ -110,3 +110,5 @@ build.write_text(b, encoding="utf-8")
 print("StudyPlanner 3.55 patch applied")
 
 # Re-trigger build with the 3.55 workflow definition.
+
+# Build trigger after workflow artifact path fix.
