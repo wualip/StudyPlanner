@@ -28,7 +28,7 @@ new = '''                    val contentType = it.header("Content-Type").orEmpty
                     val preview = body
                         .replace(Regex("(?is)<script[^>]*>.*?</script>|<style[^>]*>.*?</style>"), " ")
                         .replace(Regex("<[^>]+>"), " ")
-                        .replace(Regex("\\s+"), " ")
+                        .replace(Regex("[[:space:]]+"), " ")
                         .replace(Regex("(?i)(auth_token|aupd_token|authorization|cookie)[^ ]*"), "[скрыто]")
                         .trim().take(180)
                     info = "HTTP ${it.code}, $contentType, ${body.length} символов, URL=$finalUrl, redirect=$redirects" +
