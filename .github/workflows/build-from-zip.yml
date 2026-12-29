@@ -99,10 +99,12 @@ jobs:
         run: python3 tools/patch_studyplanner_357.py
       - name: Apply StudyPlanner 3.58 report cookie compatibility fix
         run: python3 tools/patch_studyplanner_358.py
-      - name: Package StudyPlanner 3.57 source
+      - name: Apply StudyPlanner 3.59 exact report auth and diagnostics
+        run: python3 tools/patch_studyplanner_359.py
+      - name: Package StudyPlanner 3.59 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.58-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.59-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -132,7 +134,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.58-source-zip
-          path: StudyPlanner-3.57-source.zip
+          name: StudyPlanner-3.59-source-zip
+          path: StudyPlanner-3.59-source.zip
           if-no-files-found: error
           retention-days: 90
