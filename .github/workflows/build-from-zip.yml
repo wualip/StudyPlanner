@@ -163,10 +163,12 @@ jobs:
         run: python3 tools/patch_studyplanner_392.py
       - name: Apply StudyPlanner 3.93 Sortable answer-bank fix
         run: python3 tools/patch_studyplanner_393.py
-      - name: Package StudyPlanner 3.93 source
+      - name: Apply StudyPlanner 3.94 Sortable drop-target fix
+        run: python3 tools/patch_studyplanner_394.py
+      - name: Package StudyPlanner 3.94 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.93-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.94-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -196,7 +198,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.93-source-zip
-          path: StudyPlanner-3.93-source.zip
+          name: StudyPlanner-3.94-source-zip
+          path: StudyPlanner-3.94-source.zip
           if-no-files-found: error
           retention-days: 90
