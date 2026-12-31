@@ -157,10 +157,12 @@ jobs:
         run: python3 tools/patch_studyplanner_389.py
       - name: Apply StudyPlanner 3.90 math drag option detection fix
         run: python3 tools/patch_studyplanner_390.py
-      - name: Package StudyPlanner 3.90 source
+      - name: Apply StudyPlanner 3.91 active drag root detection
+        run: python3 tools/patch_studyplanner_391.py
+      - name: Package StudyPlanner 3.91 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.90-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.91-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -190,7 +192,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.90-source-zip
-          path: StudyPlanner-3.88-source.zip
+          name: StudyPlanner-3.91-source-zip
+          path: StudyPlanner-3.91-source.zip
           if-no-files-found: error
           retention-days: 90
