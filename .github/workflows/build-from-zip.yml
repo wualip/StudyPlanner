@@ -153,10 +153,12 @@ jobs:
         run: python3 tools/patch_studyplanner_387.py
       - name: Apply StudyPlanner 3.88 drag-and-drop support
         run: python3 tools/patch_studyplanner_388.py
-      - name: Package StudyPlanner 3.88 source
+      - name: Apply StudyPlanner 3.89 Sortable drag detection fix
+        run: python3 tools/patch_studyplanner_389.py
+      - name: Package StudyPlanner 3.89 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.88-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.89-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -186,7 +188,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.88-source-zip
+          name: StudyPlanner-3.89-source-zip
           path: StudyPlanner-3.88-source.zip
           if-no-files-found: error
           retention-days: 90
