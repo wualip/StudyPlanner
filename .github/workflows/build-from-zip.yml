@@ -137,16 +137,12 @@ jobs:
         run: python3 tools/patch_studyplanner_376.py
       - name: Apply StudyPlanner 3.77 math indices and powers rendering
         run: python3 tools/patch_studyplanner_377.py
-      - name: Apply StudyPlanner 3.78 LaTeX math rendering
-        run: python3 tools/patch_studyplanner_378.py
-      - name: Apply StudyPlanner 3.79 math crash hotfix
-        run: python3 tools/patch_studyplanner_379.py
-      - name: Apply StudyPlanner 3.80 CDZ audio timeout and AI failover patch
-        run: python3 tools/patch_studyplanner_380.py
-      - name: Package StudyPlanner 3.80 source
+      - name: Apply StudyPlanner 3.81 rollback to stable 3.77 AI processing
+        run: python3 tools/patch_studyplanner_381.py
+      - name: Package StudyPlanner 3.81 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.80-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.81-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -176,7 +172,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.80-source-zip
+          name: StudyPlanner-3.81-source-zip
           path: StudyPlanner-3.80-source.zip
           if-no-files-found: error
           retention-days: 90
