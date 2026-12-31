@@ -121,10 +121,13 @@ jobs:
         run: python3 tools/patch_studyplanner_368.py
       - name: Apply StudyPlanner 3.69 Digital Teacher MathQuill support
         run: python3 tools/patch_studyplanner_369.py
-      - name: Package StudyPlanner 3.69 source
+      - name: Apply StudyPlanner 3.70 Digital Teacher submit fallback
+        run: python3 tools/patch_studyplanner_370.py
+        run: python3 tools/patch_studyplanner_369.py
+      - name: Package StudyPlanner 3.70 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.69-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.70-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
