@@ -133,10 +133,12 @@ jobs:
         run: python3 tools/patch_studyplanner_374.py
       - name: Apply StudyPlanner 3.75 MESH, fractions and AI speed patch
         run: python3 tools/patch_studyplanner_375.py
-      - name: Package StudyPlanner 3.75 source
+      - name: Apply StudyPlanner 3.76 exact decimal/fraction rule patch
+        run: python3 tools/patch_studyplanner_376.py
+      - name: Package StudyPlanner 3.76 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.75-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.76-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -166,7 +168,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.75-source-zip
-          path: StudyPlanner-3.75-source.zip
+          name: StudyPlanner-3.76-source-zip
+          path: StudyPlanner-3.76-source.zip
           if-no-files-found: error
           retention-days: 90
