@@ -51,7 +51,7 @@ span_class = r'''
             paint: android.graphics.Paint
         ) {
             val base = text.subSequence(start, end).toString()
-            canvas.drawText(base, x, y, paint)
+            canvas.drawText(base, x, y.toFloat(), paint)
             val indexPaint = android.graphics.Paint(paint).apply {
                 textSize = paint.textSize * 0.58f
             }
