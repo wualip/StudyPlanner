@@ -55,6 +55,14 @@ new = '''        let nextTask=false;
         window.StudyPlannerBridge.onFillFinished(JSON.stringify({filled:filled,skipped:skipped,submitted:submitted,nextTask:nextTask,details:details}),nonce);'''
 if old not in s: raise SystemExit("fill completion anchor missing")
 s = s.replace(old, new, 1)
+old_scan = '''        const body = clean(document.body && document.body.innerText);
+        window.StudyPlannerBridge.onFinished(JSON.stringify({pages:[{number:1,text:body,menus:[],controls:[],mathFields:fields,audio:[],audioExpected:false}],count:1,digitalTeacher:true}),nonce);'''
+new_scan = '''        const body = clean(document.body && document.body.innerText);
+        const taskMatch = body.match(/\\b(?:задание|вопрос|task)\\s*(?:№|#)?\\s*(\\d{1,2})\\b/i);
+        const taskNumber = taskMatch ? Number(taskMatch[1]) : 1;
+        window.StudyPlannerBridge.onFinished(JSON.stringify({pages:[{number:taskNumber,text:body,menus:[],controls:[],mathFields:fields,audio:[],audioExpected:false}],count:1,digitalTeacher:true}),nonce);'''
+if old_scan not in s: raise SystemExit("MathQuill task-number anchor missing")
+s = s.replace(old_scan, new_scan, 1)
 p.write_text(s, encoding="utf-8")
 bp = root / "app/build.gradle.kts"
 b = bp.read_text(encoding="utf-8")
