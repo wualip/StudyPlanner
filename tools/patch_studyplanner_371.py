@@ -36,6 +36,8 @@ new = '''                    try {
                     } catch (_: Exception) {
                         aiStatus.text = "Заполнение завершено. Проверь поля в МЭШ."
                     }'''
+old = old.replace(r"\${", "${")
+new = new.replace(r"\${", "${")
 if old not in s: raise SystemExit("onFillFinished anchor missing")
 s = s.replace(old, new, 1)
 old = '''        const restore=pageButtons().find(x=>x.n===original);if(restore){restore.b.click();await wait(250);}
