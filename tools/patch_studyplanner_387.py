@@ -44,6 +44,20 @@ if anchor not in s:
     raise SystemExit("3.86 math formatter insertion anchor not found")
 s = s.replace(anchor, insert, 1)
 
+# Track whether this inline segment contains combinatorics so that the
+# numeric-minus normalization remains scoped to formulas, not ordinary ranges.
+helper_anchor = '''            fun combination(letter: String, lower: String, upper: String): String {
+                val token = "@@CB" + combinatoricsTokens.size + "@@"
+'''
+helper_replacement = '''            var hasCombinatoricsNotation = false
+            fun combination(letter: String, lower: String, upper: String): String {
+                hasCombinatoricsNotation = true
+                val token = "@@CB" + combinatoricsTokens.size + "@@"
+'''
+if helper_anchor not in s:
+    raise SystemExit("3.86 combination helper anchor not found")
+s = s.replace(helper_anchor, helper_replacement, 1)
+
 # 2) A lone Markdown '*' or '+' in front of a combinatorics calculation should
 # not be rendered as a bullet; ordinary Markdown lists remain unchanged.
 anchor = '''            val unordered = Regex("^\\\\s{0,3}[-+*]\\\\s+(.*)$").matchEntire(line)\n'''
