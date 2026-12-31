@@ -20,10 +20,10 @@ if old not in s:
     raise SystemExit('3.72 page number anchor missing')
 s = s.replace(old, new, 1)
 
-old = '''                                    aiStatus.text = if (audioItems.length() > 0) "Распознаём аудио задания $number…" else "ИИ разбирает задание $number из \${pages.length()}…"
-                                    analyzeButton.text = "ИИ анализирует $number / \${pages.length()}…"'''
-new = '''                                    aiStatus.text = if (audioItems.length() > 0) "Распознаём аудио: $taskLabel…" else "ИИ разбирает $taskLabel (\${i + 1} / \${pages.length()})…"
-                                    analyzeButton.text = "ИИ анализирует \${i + 1} / \${pages.length()}…"'''
+old = '''                                    aiStatus.text = if (audioItems.length() > 0) "Распознаём аудио задания $number…" else "ИИ разбирает задание $number из ${pages.length()}…"
+                                    analyzeButton.text = "ИИ анализирует $number / ${pages.length()}…"'''
+new = '''                                    aiStatus.text = if (audioItems.length() > 0) "Распознаём аудио: $taskLabel…" else "ИИ разбирает $taskLabel (${i + 1} / ${pages.length()})…"
+                                    analyzeButton.text = "ИИ анализирует ${i + 1} / ${pages.length()}…"'''
 if old not in s:
     raise SystemExit('3.72 task status anchor missing')
 s = s.replace(old, new, 1)
