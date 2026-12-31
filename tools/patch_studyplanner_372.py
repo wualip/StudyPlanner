@@ -54,8 +54,8 @@ new = '''        const rawBody = (document.body && document.body.innerText) || '
         // Catch common Digital Teacher heading layouts, including "Задание № 2",
         // "Вопрос: 2" and "2. Задание". Zero means unknown; never invent task #1.
         const taskPatterns = [
-          /\\b(?:задание|вопрос|задача|упражнение|task)\\s*(?:[:：-]\\s*)?(?:№|#)?\\s*(\\d{1,2})\\b/i,
-          /(?:^|\\n)\\s*(\\d{1,2})\\s*[.)]\\s*(?:задание|вопрос|задача|упражнение)\\b/im
+          /(?:задание|вопрос|задача|упражнение|task)\\s*(?:[:：-]\\s*)?(?:№|#)?\\s*(\\d{1,2})(?!\\d)/i,
+          /(?:^|\\n)\\s*(\\d{1,2})\\s*[.)]\\s*(?:задание|вопрос|задача|упражнение)/im
         ];
         let taskNumber = 0;
         for (const pattern of taskPatterns) {
