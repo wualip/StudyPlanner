@@ -9,18 +9,11 @@ if project is None:
 main_path = project / 'app/src/main/java/com/example/studyplanner/MainActivity.kt'
 source = main_path.read_text(encoding='utf-8')
 
-old_add = """        const optionEls=new Set(options.map(o=>{try{return document.querySelector(o.path)||root.querySelector(o.path);}catch(e){return null;}}).filter(Boolean));
-        function add(el,kind,allowExternal){
-          if(!el||el===root||!visible(el)||seen.has(el)||optionEls.has(el)||Array.from(optionEls).some(o=>el.contains(o)))return;
-          const r=el.getBoundingClientRect();if(r.width<18||r.height<18)return;
-          const localPath=dragPath(root,el);if(!localPath&&!allowExternal)return;
-          seen.add(el);const index=out.length;el.setAttribute('data-studyplanner-drop-target',String(index));
-          // Some Digital Teacher pages put the Sortable result container beside .drag-n-drop.
-          // A global marker keeps that target addressable even though it has no root-relative path.
-          const path=localPath||'[data-studyplanner-drop-target="'+index+'"]';
-          out.push({index:index,path:path,rootIndex:info.rootIndex,kind:kind,tag:el.tagName.toLowerCase(),className:String(el.className?.baseVal||el.className||'').slice(0,180),text:clean(el.innerText||el.textContent||'').slice(0,180),external:!localPath});
-        }
-"""
+add_start = source.find("        const optionEls=new Set(options.map(o=>{try{return document.querySelector(o.path)||root.querySelector(o.path);}catch(e){return null;}}).filter(Boolean));")
+add_end_marker = "        for(const el of root.querySelectorAll(selectors))add(el,'explicit');"
+add_end = source.find(add_end_marker, add_start)
+if add_start < 0 or add_end < 0:
+    raise SystemExit('Could not locate collectDragTargets option set/add() region')
 new_add = """        const optionEls=new Set(options.map(o=>{try{return document.querySelector(o.path)||root.querySelector(o.path);}catch(e){return null;}}).filter(Boolean));
         const targetEntryByNode=new Map();
         function add(el,kind,allowExternal){
@@ -45,9 +38,7 @@ new_add = """        const optionEls=new Set(options.map(o=>{try{return document
           out.push({index:index,path:path,rootIndex:info.rootIndex,kind:kind,tag:el.tagName.toLowerCase(),className:String(el.className?.baseVal||el.className||'').slice(0,180),text:clean(el.innerText||el.textContent||'').slice(0,180),external:!localPath,forced:forcedSortableResult});
         }
 """
-if old_add not in source:
-    raise SystemExit('Could not locate exact 3.94 collectDragTargets add() block')
-source = source.replace(old_add, new_add, 1)
+source = source[:add_start] + new_add + source[add_end:]
 
 old_filter = """        const filtered=out.filter(candidate=>{
           const el=resolveTargetPath(candidate.path);
