@@ -127,10 +127,12 @@ jobs:
         run: python3 tools/patch_studyplanner_371.py
       - name: Apply StudyPlanner 3.72 task-number detection patch
         run: python3 tools/patch_studyplanner_372.py
-      - name: Package StudyPlanner 3.72 source
+      - name: Apply StudyPlanner 3.73 mathematical notation patch
+        run: python3 tools/patch_studyplanner_373.py
+      - name: Package StudyPlanner 3.73 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.72-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.73-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -160,7 +162,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.71-source-zip
-          path: StudyPlanner-3.72-source.zip
+          name: StudyPlanner-3.73-source-zip
+          path: StudyPlanner-3.73-source.zip
           if-no-files-found: error
           retention-days: 90
