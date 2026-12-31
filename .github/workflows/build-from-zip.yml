@@ -123,10 +123,12 @@ jobs:
         run: python3 tools/patch_studyplanner_369.py
       - name: Apply StudyPlanner 3.70 Digital Teacher submit fallback
         run: python3 tools/patch_studyplanner_370.py
-      - name: Package StudyPlanner 3.70 source
+      - name: Apply StudyPlanner 3.71 Digital Teacher next-task rescan
+        run: python3 tools/patch_studyplanner_371.py
+      - name: Package StudyPlanner 3.71 source
         run: |
           cd unpacked
-          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.70-source.zip" StudyPlanner
+          zip -qr "$GITHUB_WORKSPACE/StudyPlanner-3.71-source.zip" StudyPlanner
       - name: Build signed release APK and get SHA-1
         working-directory: unpacked/StudyPlanner
         env:
@@ -156,7 +158,7 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyPlanner-3.69-source-zip
-          path: StudyPlanner-3.69-source.zip
+          name: StudyPlanner-3.71-source-zip
+          path: StudyPlanner-3.71-source.zip
           if-no-files-found: error
           retention-days: 90
