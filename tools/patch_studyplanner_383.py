@@ -68,7 +68,10 @@ object CrashReporter {
     }
 
     fun deletePending(context: Context) {
-        try { File(context.filesDir, PENDING_FILE).delete() } catch (_: Exception) { }
+        try {
+            File(context.filesDir, PENDING_FILE).delete()
+            File(context.filesDir, LAST_FILE).delete()
+        } catch (_: Exception) { }
     }
 
     private fun writePendingReport(application: Application, thread: Thread, throwable: Throwable) {
